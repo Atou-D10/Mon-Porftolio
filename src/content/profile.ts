@@ -10,8 +10,5 @@ export const profile = {
   phoneHref: "tel:+221777344464",
   github: "https://github.com/Atou-D10",
   linkedin: "https://www.linkedin.com/in/atou-diagne-73700a268/",
-  cv: {
-    href: "/CV_Atou_DIAGNE_IA.pdf",
-    downloadName: "CV_Atou_DIAGNE.pdf",
-  },
+  // Le CV dépend de la langue : voir `cv` dans fr.ts et en.ts.
 } as const;

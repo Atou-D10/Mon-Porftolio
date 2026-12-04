@@ -4,7 +4,7 @@ import { Cursor } from "./components/Cursor";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
 import { ScrollProgress } from "./components/ScrollProgress";
-import { ContentProvider, useContent } from "./content";
+import { ContentProvider, useContent, type Locale } from "./content";
 import { About } from "./sections/About";
 import { Contact } from "./sections/Contact";
 import { Hero } from "./sections/Hero";
@@ -58,9 +58,10 @@ function Page() {
   );
 }
 
-export default function App() {
+/** `initialLocale` : « fr » au prérendu ; côté navigateur, langue détectée dans main.tsx. */
+export default function App({ initialLocale = "fr" }: { initialLocale?: Locale }) {
   return (
-    <ContentProvider locale="fr">
+    <ContentProvider initialLocale={initialLocale}>
       <LazyMotion features={loadMotionFeatures} strict>
         {/* reducedMotion="user" : Framer Motion respecte prefers-reduced-motion */}
         <MotionConfig reducedMotion="user">

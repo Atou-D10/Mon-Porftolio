@@ -12,6 +12,19 @@
         try { if (localStorage.getItem("theme") === "light") t = "light"; } catch (e) {}
         d.dataset.theme = t;
         d.classList.add("js");
+        // Langue : ?lang=, puis choix mémorisé, puis langue du navigateur (même ordre que src/content/context.tsx).
+        // Si ce n'est pas le français, la page prérendue (en français) est masquée jusqu'au rendu anglais,
+        // pour éviter un flash de texte français ; le masquage est levé au bout de 3 s quoi qu'il arrive.
+        var l = new URLSearchParams(location.search).get("lang");
+        if (l !== "fr" && l !== "en") {
+          try { l = localStorage.getItem("lang"); } catch (e) {}
+          if (l !== "fr" && l !== "en") l = (navigator.language || "").toLowerCase().indexOf("fr") === 0 ? "fr" : "en";
+        }
+        d.lang = l;
+        if (l !== "fr") {
+          d.dataset.langPending = "";
+          setTimeout(function () { delete d.dataset.langPending; }, 3000);
+        }
       })();
     </script>
 

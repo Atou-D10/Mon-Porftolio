@@ -3,6 +3,7 @@ import { Download, Menu, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { profile, useContent } from "../content";
 import { useActiveSection } from "../lib/hooks";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 import { ThemeToggle } from "./ThemeToggle";
 
 /** Monogramme « AD » utilisé comme logo. */
@@ -66,7 +67,7 @@ export function Header() {
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <a href="#accueil" className="flex items-center gap-3 rounded-lg">
           <Monogram />
-          <span className="sr-only font-display text-base font-semibold tracking-tight sm:not-sr-only">
+          <span className="sr-only font-display text-base font-semibold tracking-tight sm:not-sr-only md:max-lg:sr-only">
             {profile.firstName} {profile.lastName}
           </span>
           <span className="sr-only">{t.nav.homeSuffix}</span>
@@ -94,14 +95,17 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <LanguageSwitcher className="hidden md:flex" />
           <ThemeToggle />
           <a
-            href={profile.cv.href}
-            download={profile.cv.downloadName}
-            className="hidden items-center gap-2 rounded-full bg-fg px-4 py-2 text-sm font-semibold text-bg transition-opacity hover:opacity-85 sm:inline-flex"
+            href={t.cv.href}
+            download={t.cv.downloadName}
+            hrefLang={t.cv.hrefLang}
+            className="hidden items-center gap-2 rounded-full bg-fg px-4 py-2 text-sm font-semibold text-bg transition-opacity hover:opacity-85 sm:inline-flex md:max-lg:hidden"
           >
             <Download size={16} aria-hidden="true" />
             {t.nav.cv}
+            {t.cv.note && <span className="hidden text-xs font-normal opacity-75 xl:inline">{t.cv.note}</span>}
           </a>
           <button
             ref={menuButton}
@@ -123,7 +127,9 @@ export function Header() {
           <m.nav
             id="mobile-menu"
             aria-label={t.nav.mobileLabel}
-            className="fixed inset-x-0 top-16 bottom-0 bg-bg md:hidden"
+            // Hauteur explicite : le flou d'arrière-plan de l'en-tête (menu ouvert) en fait le bloc
+            // de référence des éléments « fixed », ce qui annulait `bottom-0` (menu de hauteur nulle).
+            className="fixed inset-x-0 top-16 h-[calc(100dvh-4rem)] overflow-y-auto bg-bg md:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -149,15 +155,18 @@ export function Header() {
                 </m.li>
               ))}
             </ul>
-            <div className="container-page mt-8">
+            <div className="container-page mt-8 flex flex-wrap items-center justify-between gap-4">
               <a
-                href={profile.cv.href}
-                download={profile.cv.downloadName}
+                href={t.cv.href}
+                download={t.cv.downloadName}
+                hrefLang={t.cv.hrefLang}
                 className="inline-flex items-center gap-2 rounded-full bg-signal px-6 py-3 text-sm font-semibold text-on-accent"
               >
                 <Download size={16} aria-hidden="true" />
                 {t.hero.ctaCv}
+                {t.cv.note && <span className="text-xs font-normal opacity-80">{t.cv.note}</span>}
               </a>
+              <LanguageSwitcher className="flex" large />
             </div>
           </m.nav>
         )}

@@ -4,12 +4,12 @@ const DURATION = 1600;
 const easeOutExpo = (t: number) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
 
 /**
- * Affiche une valeur et anime sa partie numérique (« 23 000+ ») quand elle devient visible.
+ * Affiche une valeur et anime sa partie numérique (« 23 000+ », « 23,000+ ») quand elle devient visible.
  * Les valeurs non numériques (« M2 », « TB ») sont affichées telles quelles.
  * Le HTML prérendu contient la valeur finale (SEO, sans JavaScript, mouvement réduit).
  */
 export function CountUp({ value, locale = "fr-FR" }: { value: string; locale?: string }) {
-  const match = value.match(/^([\d\s]+)(.*)$/); // \s couvre aussi les espaces insécables
+  const match = value.match(/^([\d\s,]+)(.*)$/); // « 23 000+ » ou « 23,000+ » (\s couvre les espaces insécables)
   const target = match ? Number(match[1].replace(/\D/g, "")) : NaN;
   const suffix = match?.[2] ?? "";
 

@@ -7,22 +7,26 @@ import { useContent, type SkillGroup } from "../content";
  * chaque ligne soit complète (4 sous-catégories → 2 colonnes, 6 → 2 ou 3,
  * 3 → 3) : aucune case vide, en bureau comme en mobile.
  */
-const groupStyles: Record<SkillGroup["id"], { dot: string; core: string; grid: string; letter: string }> = {
+const groupStyles: Record<SkillGroup["id"], { dot: string; core: string; soft: string; grid: string; letter: string }> = {
   data: {
     dot: "bg-data",
-    core: "border-data/35 bg-data/10 text-data hover:bg-data/20",
+    core: "skill-solid-data",
+    soft: "skill-soft-data",
     grid: "sm:grid-cols-2",
     letter: "A",
   },
   dev: {
     dot: "bg-signal",
-    core: "border-signal/35 bg-signal/10 text-signal hover:bg-signal/20",
+    core: "skill-solid-signal",
+    soft: "skill-soft-signal",
     grid: "sm:grid-cols-2 lg:grid-cols-3",
     letter: "B",
   },
   tools: {
-    dot: "bg-fg",
-    core: "border-line-strong bg-fg/[0.06] text-fg hover:bg-fg/[0.12]",
+    // Outils : même teinte que le développement (aucune compétence en gris)
+    dot: "bg-signal",
+    core: "skill-solid-signal",
+    soft: "skill-soft-signal",
     grid: "md:grid-cols-3",
     letter: "C",
   },
@@ -36,15 +40,16 @@ export function Skills() {
       <div className="container-page">
         <SectionHeading index={2} title={skills.title} lead={skills.lead} id="skills-title" />
 
-        {/* Légende : principales / complémentaires */}
+        {/* Légende : plein (projet public) · atténué (maîtrisé, sans projet public) */}
         <Reveal className="mb-8 border-b border-line pb-4 font-mono text-xs text-muted">
-          <p aria-hidden="true" className="flex flex-wrap items-center gap-5">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <span className="inline-flex items-center gap-2">
-              <span className="size-2.5 rounded-full bg-fg" />
+              <span aria-hidden="true" className="skill-solid-data h-3 w-5 rounded-full border" />
               {skills.legend.core}
             </span>
+            <span aria-hidden="true" className="hidden sm:inline">·</span>
             <span className="inline-flex items-center gap-2">
-              <span className="size-2.5 rounded-full border border-muted" />
+              <span aria-hidden="true" className="skill-soft-data h-3 w-5 rounded-full border" />
               {skills.legend.secondary}
             </span>
           </p>
@@ -81,7 +86,7 @@ function SkillPanel({ group, legend }: { group: SkillGroup; legend: { core: stri
       {/* Sous-catégories : lignes de 1 px dessinées par l'espacement sur fond « line » */}
       <div className={`grid gap-px bg-line ${style.grid}`}>
         {group.blocks.map((block, i) => (
-          <Reveal key={block.label} delay={60 * i} className="flex flex-col gap-4 bg-bg p-6 md:p-7">
+          <Reveal key={i} delay={60 * i} className="flex flex-col gap-4 bg-bg p-6 md:p-7">
             <h4 className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-muted">{block.label}</h4>
 
             {block.core.length > 0 && (
@@ -89,7 +94,7 @@ function SkillPanel({ group, legend }: { group: SkillGroup; legend: { core: stri
                 {block.core.map((name) => (
                   <li
                     key={name}
-                    className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-[background-color,transform] duration-300 ease-out-expo hover:-translate-y-0.5 ${style.core}`}
+                    className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-transform duration-300 ease-out-expo hover:-translate-y-0.5 ${style.core}`}
                   >
                     {name}
                   </li>
@@ -98,11 +103,11 @@ function SkillPanel({ group, legend }: { group: SkillGroup; legend: { core: stri
             )}
 
             {block.items.length > 0 && (
-              <ul aria-label={`${block.label}, ${legend.secondary.toLowerCase()}`} className="flex flex-wrap gap-1.5">
+              <ul aria-label={`${block.label}, ${legend.secondary.toLowerCase()}`} className="flex flex-wrap gap-2">
                 {block.items.map((name) => (
                   <li
                     key={name}
-                    className="rounded-full border border-line px-3 py-1 text-xs text-muted transition-colors duration-300 hover:border-line-strong hover:text-fg"
+                    className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-transform duration-300 ease-out-expo hover:-translate-y-0.5 ${style.soft}`}
                   >
                     {name}
                   </li>

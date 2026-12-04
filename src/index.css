@@ -376,3 +376,37 @@
     display: none;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Compétences : deux niveaux, tous colorés.
+ * Le texte est légèrement mélangé à la couleur de texte du thème (--fg) :
+ * plus sombre en clair, plus clair en sombre, pour garder un contraste ≥ 4,5:1
+ * (l'orange pur #c2541a sur fond clair n'atteint que ≈ 4,2:1).
+ * Plein : compétence utilisée dans un dépôt public. Atténué : maîtrisée, sans dépôt public. */
+.skill-solid-data {
+  border-color: color-mix(in oklab, var(--data) 45%, transparent);
+  background-color: color-mix(in oklab, var(--data) 16%, transparent);
+  color: color-mix(in oklab, var(--data) 88%, var(--fg));
+}
+.skill-solid-signal {
+  border-color: color-mix(in oklab, var(--signal) 45%, transparent);
+  background-color: color-mix(in oklab, var(--signal) 16%, transparent);
+  color: color-mix(in oklab, var(--signal) 85%, var(--fg));
+}
+.skill-soft-data {
+  border-color: color-mix(in oklab, var(--data) 35%, transparent);
+  border-style: dashed;
+  background-color: transparent;
+  color: color-mix(in oklab, var(--data) 72%, var(--fg));
+}
+.skill-soft-signal {
+  border-color: color-mix(in oklab, var(--signal) 35%, transparent);
+  border-style: dashed;
+  background-color: transparent;
+  color: color-mix(in oklab, var(--signal) 72%, var(--fg));
+}
+
+/* Page prérendue en français affichée dans une autre langue : masquée jusqu'au rendu traduit (voir index.html). */
+html[data-lang-pending] #root {
+  visibility: hidden;
+}

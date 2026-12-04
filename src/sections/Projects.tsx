@@ -15,7 +15,6 @@ type ProjectsContent = Content["projects"];
 const categoryDot: Record<ProjectCategory, string> = {
   data: "bg-data",
   web: "bg-signal",
-  desktop: "bg-fg",
 };
 
 const ease = [0.16, 1, 0.3, 1] as const;
@@ -125,8 +124,61 @@ export function Projects() {
             </ul>
           )}
         </Reveal>
+
+        {/* Autres projets : ligne discrète, toujours visible quel que soit le filtre */}
+        {projects.other.items.length > 0 && (
+          <Reveal className="mt-14">
+            <h3 className="mb-4 font-mono text-[0.7rem] uppercase tracking-[0.14em] text-muted">{projects.other.title}</h3>
+            <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+              {projects.other.items.map((item) => (
+                <li key={item.repos[0].url}>
+                  <OtherProject item={item} content={projects} />
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        )}
       </div>
     </section>
+  );
+}
+
+type OtherItem = ProjectsContent["other"]["items"][number];
+
+/** Projet secondaire : titre, une phrase, stack et lien, sans étude de cas. */
+function OtherProject({ item, content }: { item: OtherItem; content: ProjectsContent }) {
+  const { colon } = useContent().meta;
+  return (
+    <article className="flex h-full flex-col gap-2.5 rounded-2xl border border-line px-5 py-4 transition-colors duration-300 hover:border-line-strong">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+        <h4 className="font-semibold">{item.title}</h4>
+        <div className="flex flex-wrap gap-1.5">
+          {item.repos.map((repo) => (
+            <a
+              key={repo.url}
+              href={repo.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={content.repoLinkLabel(item.title, repo.label)}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line-strong px-3 py-1 text-xs font-medium transition-colors hover:border-fg hover:bg-fg hover:text-bg"
+            >
+              <GitHubIcon width={13} height={13} />
+              {repo.label}
+              <ArrowUpRight size={12} aria-hidden="true" />
+            </a>
+          ))}
+        </div>
+      </div>
+      {item.team && (
+        <p className="text-xs text-muted">
+          <span className="font-mono uppercase tracking-[0.14em] text-data">{item.team.label}</span> · {content.roleLabel}
+          {colon}
+          {item.team.role}
+        </p>
+      )}
+      <p className="text-sm text-muted">{item.description}</p>
+      <StackList stack={item.stack} label={content.stackLabel} />
+    </article>
   );
 }
 
@@ -172,6 +224,10 @@ function FeaturedCard({
 
           <p className="text-sm text-muted">{project.description}</p>
 
+          {project.team && <TeamNote team={project.team} roleLabel={content.roleLabel} />}
+
+          {project.caseStudy && <CaseStudy study={project.caseStudy} labels={content.caseLabels} stacked />}
+
           {project.highlights && (
             <ul className="space-y-1.5 text-sm">
               {project.highlights.map((h) => (
@@ -213,6 +269,8 @@ function ProjectRow({ project, content }: { project: Project; content: ProjectsC
         </div>
         {project.subtitle && <p className="font-mono text-xs text-muted">{project.subtitle}</p>}
         <p className="text-sm text-muted">{project.description}</p>
+        {project.team && <TeamNote team={project.team} roleLabel={content.roleLabel} />}
+        {project.caseStudy && <CaseStudy study={project.caseStudy} labels={content.caseLabels} />}
         {project.note && <Note text={project.note} label={content.noteLabel} />}
       </div>
 
@@ -250,11 +308,70 @@ function StackList({ stack, label }: { stack: string[]; label: string }) {
   );
 }
 
+/** Étude de cas : quatre lignes courtes, problème → données → méthode → résultat. */
+function CaseStudy({
+  study,
+  labels,
+  stacked = false,
+}: {
+  study: NonNullable<Project["caseStudy"]>;
+  labels: ProjectsContent["caseLabels"];
+  /** Cartes étroites : libellé au-dessus de la valeur. Lignes larges : deux colonnes. */
+  stacked?: boolean;
+}) {
+  const rows = [
+    ["problem", labels.problem, study.problem],
+    ["data", labels.data, study.data],
+    ["method", labels.method, study.method],
+    ["result", labels.result, study.result],
+  ] as const;
+  return (
+    <dl className={`grid gap-x-4 text-sm ${stacked ? "gap-y-1" : "gap-y-2 sm:grid-cols-[6.5rem_minmax(0,1fr)]"}`}>
+      {rows.map(([key, label, value]) => (
+        <div key={key} className="contents">
+          <dt
+            className={`pt-0.5 font-mono text-[0.7rem] uppercase tracking-[0.14em] ${
+              key === "result" ? "text-signal" : "text-muted"
+            }`}
+          >
+            {label}
+          </dt>
+          <dd className={`${stacked ? "mb-2" : "mb-1 sm:mb-0"} ${key === "result" ? "font-medium text-fg" : "text-fg/85"}`}>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Projet de groupe : étiquette et rôle personnel, pour ne pas s'attribuer le travail de l'équipe. */
+function TeamNote({ team, roleLabel }: { team: NonNullable<Project["team"]>; roleLabel: string }) {
+  const { colon } = useContent().meta;
+  return (
+    <div className="rounded-2xl border border-line bg-bg/60 px-4 py-3 text-sm">
+      <p className="inline-flex items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.14em] text-data">
+        <span aria-hidden="true" className="size-2 rounded-full bg-data" />
+        {team.label}
+      </p>
+      <p className="mt-1.5">
+        <span className="font-semibold">
+          {roleLabel}
+          {colon}
+        </span>
+        {team.role}
+      </p>
+    </div>
+  );
+}
+
 /** Précision factuelle, présentée sobrement : une ligne de texte discrète. */
 function Note({ text, label }: { text: string; label: string }) {
+  const { colon } = useContent().meta;
   return (
     <p className="text-xs italic text-muted">
-      <span className="sr-only">{label} : </span>
+      <span className="sr-only">
+        {label}
+        {colon}
+      </span>
       {text}
     </p>
   );

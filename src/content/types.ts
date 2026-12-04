@@ -1,6 +1,6 @@
 /**
  * Schéma du contenu du site.
- * Chaque langue (fr.ts, puis en.ts plus tard) implémente ce type :
+ * Chaque langue (fr.ts, en.ts) implémente ce type :
  * TypeScript signale ainsi toute traduction manquante.
  */
 
@@ -8,14 +8,14 @@ export type Locale = "fr" | "en";
 
 export type SectionId = "accueil" | "a-propos" | "competences" | "projets" | "parcours" | "contact";
 
-export type ProjectCategory = "data" | "web" | "desktop";
+export type ProjectCategory = "data" | "web";
 
 /** Visuel généré affiché sur les cartes des projets phares (aucune photo). */
-export type ProjectCover = "survey" | "realestate" | "ai";
+export type ProjectCover = "survey" | "realestate" | "ai" | "vision" | "agent";
 
 export interface Project {
   slug: string;
-  /** Un projet peut apparaître dans plusieurs filtres (ex. AI Workspace : data + web). */
+  /** Un projet peut apparaître dans plusieurs filtres (ex. data + web). */
   categories: ProjectCategory[];
   /** Projet phare : grande carte avec visuel. Sinon, ligne compacte. */
   featured?: { cover: ProjectCover };
@@ -25,6 +25,10 @@ export interface Project {
   /** Précision factuelle affichée à part (données simulées, module de démonstration…). */
   note?: string;
   highlights?: string[];
+  /** Étude de cas : problème, données, méthode, résultat (uniquement des faits vérifiables dans le dépôt). */
+  caseStudy?: { problem: string; data: string; method: string; result: string };
+  /** Projet de groupe : libellé (« Projet de groupe · 3 personnes ») et rôle personnel, établi d'après l'historique Git. */
+  team?: { label: string; role: string };
   stack: string[];
   /** Dépôts GitHub : un ou plusieurs (ex. front et API). */
   repos: { label: string; url: string }[];
@@ -62,10 +66,21 @@ export interface ExperienceItem {
 
 export interface Content {
   meta: {
-    lang: string;
+    lang: Locale;
     title: string;
     description: string;
+    /** Balises Open Graph et Twitter, mises à jour au changement de langue. */
+    ogLocale: string;
+    ogDescription: string;
+    twitterDescription: string;
+    ogImageAlt: string;
+    /** Format des nombres animés (séparateur de milliers). */
+    numberLocale: string;
+    /** Deux-points typographique : espace insécable avant en français, aucune espace en anglais. */
+    colon: string;
   };
+  /** CV de la langue active. `note` : mention affichée si le CV n'existe pas dans cette langue. */
+  cv: { href: string; downloadName: string; hrefLang: Locale; note?: string };
   nav: {
     skip: string;
     mainLabel: string;
@@ -77,6 +92,8 @@ export interface Content {
     closeMenu: string;
     /** Complément lu après le nom sur le lien du logo. */
     homeSuffix: string;
+    /** Nom accessible du sélecteur de langue. */
+    languageLabel: string;
   };
   hero: {
     location: string;
@@ -102,6 +119,8 @@ export interface Content {
     languages: { name: string; level: string }[];
     softSkillsTitle: string;
     softSkills: string[];
+    /** Nom accessible de la liste des technologies d'une facette du profil. */
+    tracksTechLabel: (track: string) => string;
     /** Photo optionnelle : renseigner { src, alt } pour l'afficher à la place du monogramme. */
     photo?: { src: string; alt: string };
   };
@@ -123,7 +142,21 @@ export interface Content {
     demoLabel: string;
     demoLinkLabel: (project: string) => string;
     noteLabel: string;
+    caseLabels: { problem: string; data: string; method: string; result: string };
+    roleLabel: string;
     items: Project[];
+    /** Ligne discrète sous la grille : projets plus anciens, sans étude de cas. */
+    other: {
+      title: string;
+      items: {
+        title: string;
+        description: string;
+        stack: string[];
+        /** Un ou plusieurs dépôts ; le libellé du bouton est « Code » s'il n'y en a qu'un. */
+        repos: { label: string; url: string }[];
+        team?: { label: string; role: string };
+      }[];
+    };
   };
   journey: {
     title: string;

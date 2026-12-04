@@ -24,12 +24,13 @@ npm run generate:assets  # régénérer les icônes et l'image Open Graph
 
 ## Modifier le contenu
 
-Tous les textes sont dans **`src/content/fr.ts`**. Les données personnelles (e-mail, liens, CV) sont dans `src/content/profile.ts`.
+Tous les textes sont dans **`src/content/fr.ts`** (français) et **`src/content/en.ts`** (anglais), typés par `src/content/types.ts` : TypeScript signale toute clé manquante dans l'une des deux langues. Les données personnelles indépendantes de la langue (e-mail, liens) sont dans `src/content/profile.ts`.
 
 - **Ajouter une photo** : déposer l'image dans `public/images/` (format 4:5, environ 800 × 1000 px, en WebP de préférence), puis renseigner `photo: { src: "/images/atou.webp", alt: "…" }` dans la section `about` de `fr.ts`. La section À propos passe alors en mise en page « portrait + texte ».
+- **Présenter un projet en étude de cas** : renseigner `caseStudy: { problem, data, method, result }` ; pour un projet de groupe, ajouter `team: { label, role }` (rôle établi d'après l'historique Git). N'écrire que des faits vérifiables dans le dépôt.
 - **Ajouter une démo à un projet** : renseigner `demo: "https://…"` sur le projet dans `fr.ts`. Le bouton « Démo » apparaît automatiquement.
-- **Changer de CV** : remplacer `public/CV_Atou_DIAGNE_IA.pdf` (ou modifier `cv.href` dans `profile.ts`).
-- **Version anglaise** : créer `src/content/en.ts` en respectant le type `Content` (TypeScript signale chaque texte manquant), puis l'ajouter à `src/content/context.tsx`.
+- **Changer de CV** : remplacer `public/CV_Atou_DIAGNE_IA.pdf`, ou modifier `cv` dans `fr.ts` / `en.ts` (un CV par langue). Le CV anglais n'existe pas encore : `en.ts` pointe vers le CV français avec la mention « (in French) ». Une fois `public/CV_Atou_DIAGNE_EN.pdf` ajouté, mettre à jour `cv.href`, passer `hrefLang` à `"en"` et retirer `note`.
+- **Langues** : sélecteur FR | EN dans l'en-tête et le menu mobile. Langue initiale : paramètre `?lang=en` (lien partageable), sinon choix mémorisé (`localStorage.lang`), sinon langue du navigateur (français si elle commence par « fr », anglais sinon). Le HTML prérendu est en français ; en anglais, la page est rendue côté client.
 
 ## Structure
 

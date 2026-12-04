@@ -12,7 +12,7 @@ const trackStyles = {
 } as const;
 
 export function About() {
-  const { about } = useContent();
+  const { about, meta } = useContent();
   const [intro, ...paragraphs] = about.paragraphs;
   // Avec photo : portrait 4:5 à gauche, chiffres sous le texte.
   // Sans photo : illustration paysage à droite du texte, chiffres en bandeau pleine largeur.
@@ -30,10 +30,10 @@ export function About() {
     // Repères chiffrés, tous issus du CV
     <dl className="grid grid-cols-1 divide-y divide-line border-y border-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
       {about.facts.map((fact, i) => (
-        <Reveal key={fact.label} delay={100 * i} className="flex flex-col-reverse justify-end gap-2 py-6 sm:px-6 sm:first:pl-0 sm:last:pr-0">
+        <Reveal key={i} delay={100 * i} className="flex flex-col-reverse justify-end gap-2 py-6 sm:px-6 sm:first:pl-0 sm:last:pr-0">
           <dt className="text-sm text-muted">{fact.label}</dt>
           <dd className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">
-            <CountUp value={fact.value} />
+            <CountUp key={fact.value} value={fact.value} locale={meta.numberLocale} />
           </dd>
         </Reveal>
       ))}
@@ -84,7 +84,7 @@ export function About() {
                       <h3 className="text-xl font-semibold">{track.title}</h3>
                     </div>
                     <p className="text-sm text-muted">{track.description}</p>
-                    <ul className="mt-auto flex flex-wrap gap-2 pt-5" aria-label={`${track.title} : technologies principales`}>
+                    <ul className="mt-auto flex flex-wrap gap-2 pt-5" aria-label={about.tracksTechLabel(track.title)}>
                       {track.tags.map((tag) => (
                         <li key={tag} className={`rounded-full border border-line px-3 py-1 font-mono text-xs ${style.text}`}>
                           {tag}
@@ -100,8 +100,8 @@ export function About() {
             <Reveal delay={200} className="flex flex-col rounded-2xl border border-line p-6 md:col-span-2 lg:col-span-1">
               <h3 className="mb-4 font-mono text-xs uppercase tracking-[0.18em] text-muted">{about.languagesTitle}</h3>
               <dl className="grid flex-1 content-center divide-y divide-line md:grid-cols-2 md:divide-x md:divide-y-0 lg:grid-cols-1 lg:divide-x-0 lg:divide-y">
-                {about.languages.map((lang) => (
-                  <div key={lang.name} className="flex flex-col gap-1 py-4 first:pt-0 last:pb-0 md:px-6 md:py-0 md:first:pl-0 md:last:pr-0 lg:px-0 lg:py-4 lg:first:pt-0 lg:last:pb-0">
+                {about.languages.map((lang, i) => (
+                  <div key={i} className="flex flex-col gap-1 py-4 first:pt-0 last:pb-0 md:px-6 md:py-0 md:first:pl-0 md:last:pr-0 lg:px-0 lg:py-4 lg:first:pt-0 lg:last:pb-0">
                     <dt className="font-display text-2xl font-semibold">{lang.name}</dt>
                     <dd className="text-sm text-muted">{lang.level}</dd>
                   </div>

@@ -10,7 +10,8 @@ import { profile, useContent, type Content } from "../content";
 type ContactContent = Content["contact"];
 type Status = "idle" | "sending" | "success" | "error";
 type Field = "name" | "email" | "message";
-type Errors = Partial<Record<Field, string>>;
+/** Erreurs stockées par clé (et non par texte) : elles suivent la langue active. */
+type Errors = Partial<Record<Field, keyof ContactContent["form"]["errors"]>>;
 
 /** Nom du formulaire déclaré à Netlify Forms (doit correspondre au champ caché « form-name »). */
 const FORM_NAME = "contact";
@@ -40,6 +41,7 @@ export function Contact() {
 /* ------------------------------ Coordonnées ------------------------------ */
 
 function Channels({ contact }: { contact: ContactContent }) {
+  const { colon } = useContent().meta;
   const github = profile.github.replace("https://", "");
   const linkedin = "Atou Diagne";
 
@@ -60,12 +62,12 @@ function Channels({ contact }: { contact: ContactContent }) {
             <CopyButton value={profile.email} copy={contact.copy} />
           </ChannelRow>
           <ChannelRow icon={<GitHubIcon width={18} height={18} />} label={contact.labels.github}>
-            <ExternalLink href={profile.github} label={`${contact.labels.github} : ${github}, ${contact.openInNewTab}`}>
+            <ExternalLink href={profile.github} label={`${contact.labels.github}${colon}${github}, ${contact.openInNewTab}`}>
               {github}
             </ExternalLink>
           </ChannelRow>
           <ChannelRow icon={<LinkedInIcon width={18} height={18} />} label={contact.labels.linkedin}>
-            <ExternalLink href={profile.linkedin} label={`${contact.labels.linkedin} : ${linkedin}, ${contact.openInNewTab}`}>
+            <ExternalLink href={profile.linkedin} label={`${contact.labels.linkedin}${colon}${linkedin}, ${contact.openInNewTab}`}>
               {linkedin}
             </ExternalLink>
           </ChannelRow>
@@ -151,15 +153,15 @@ function CopyButton({ value, copy }: { value: string; copy: ContactContent["copy
 
 /* ------------------------------ Formulaire ------------------------------ */
 
-function validate(data: FormData, t: ContactContent["form"]): Errors {
+function validate(data: FormData): Errors {
   const errors: Errors = {};
   const name = String(data.get("name") ?? "").trim();
   const email = String(data.get("email") ?? "").trim();
   const message = String(data.get("message") ?? "").trim();
-  if (!name) errors.name = t.errors.name;
-  if (!email) errors.email = t.errors.email;
-  else if (!EMAIL_PATTERN.test(email)) errors.email = t.errors.emailInvalid;
-  if (!message) errors.message = t.errors.message;
+  if (!name) errors.name = "name";
+  if (!email) errors.email = "email";
+  else if (!EMAIL_PATTERN.test(email)) errors.email = "emailInvalid";
+  if (!message) errors.message = "message";
   return errors;
 }
 
@@ -182,7 +184,7 @@ function ContactForm({ contact }: { contact: ContactContent }) {
     const form = e.currentTarget;
     const data = new FormData(form);
 
-    const found = validate(data, t);
+    const found = validate(data);
     setErrors(found);
     const firstInvalid = (Object.keys(found) as Field[])[0];
     if (firstInvalid) {
@@ -270,7 +272,7 @@ function ContactForm({ contact }: { contact: ContactContent }) {
                 label={t.name}
                 required={t.required}
                 autoComplete="name"
-                error={errors.name}
+                error={errors.name && t.errors[errors.name]}
                 onInput={() => clearError("name")}
               />
               <TextField
@@ -279,7 +281,7 @@ function ContactForm({ contact }: { contact: ContactContent }) {
                 label={t.email}
                 required={t.required}
                 autoComplete="email"
-                error={errors.email}
+                error={errors.email && t.errors[errors.email]}
                 onInput={() => clearError("email")}
               />
             </div>
@@ -288,7 +290,7 @@ function ContactForm({ contact }: { contact: ContactContent }) {
               label={t.message}
               required={t.required}
               multiline
-              error={errors.message}
+              error={errors.message && t.errors[errors.message]}
               onInput={() => clearError("message")}
             />
 

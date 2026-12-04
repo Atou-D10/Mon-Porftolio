@@ -24,10 +24,10 @@ export function Journey() {
           <div>
             <SubHeading dot="bg-signal" title={journey.experienceTitle} />
             <div className="flex flex-col gap-6">
-              {journey.experience.map((job) => (
+              {journey.experience.map((job, i) => (
                 <Reveal
                   as="article"
-                  key={`${job.org}-${job.period}`}
+                  key={i}
                   className="relative overflow-hidden rounded-3xl border border-line bg-elev/50 transition-colors duration-500 hover:border-signal/50"
                 >
                   {/* Filet d'accent orange */}
@@ -39,8 +39,8 @@ export function Journey() {
                       <p className="mt-2 text-muted">{job.org}</p>
                     </header>
                     <ul className="grid gap-3 text-sm sm:text-base md:col-span-8">
-                      {job.missions.map((mission) => (
-                        <li key={mission} className="flex gap-3">
+                      {job.missions.map((mission, j) => (
+                        <li key={j} className="flex gap-3">
                           <span aria-hidden="true" className="mt-[0.7em] h-px w-4 shrink-0 bg-signal" />
                           <span>{mission}</span>
                         </li>
@@ -110,7 +110,7 @@ function Timeline({ items, currentLabel }: { items: EducationItem[]; currentLabe
       {items.map((item, i) => (
         <Reveal
           as="li"
-          key={item.title}
+          key={i}
           delay={i * 60}
           data-timeline-item=""
           className="relative grid gap-1 pb-10 pl-9 last:pb-0 md:grid-cols-[14rem_1fr] md:gap-0 md:pl-0"
@@ -137,8 +137,8 @@ function Timeline({ items, currentLabel }: { items: EducationItem[]; currentLabe
 
             {item.items && (
               <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-                {item.items.map((sub) => (
-                  <li key={sub.title} className="rounded-xl border border-line px-4 py-3">
+                {item.items.map((sub, j) => (
+                  <li key={j} className="rounded-xl border border-line px-4 py-3">
                     <p className="text-sm font-medium">{sub.title}</p>
                     <p className="mt-0.5 font-mono text-xs text-muted">{sub.period}</p>
                   </li>

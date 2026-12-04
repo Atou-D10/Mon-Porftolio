@@ -81,7 +81,8 @@ export function Hero() {
             &gt;
           </span>
           <span aria-hidden="true">
-            <RoleRotator roles={t.hero.roles} />
+            {/* Clé par langue : le défilement repart du premier rôle traduit */}
+            <RoleRotator key={t.meta.lang} roles={t.hero.roles} />
           </span>
           <span aria-hidden="true" className="caret ml-1 inline-block h-[1.1em] w-[0.5em] bg-signal" />
         </p>
@@ -94,8 +95,9 @@ export function Hero() {
           <ButtonLink href="#projets" icon={<ArrowRight size={16} />}>
             {t.hero.ctaProjects}
           </ButtonLink>
-          <ButtonLink variant="secondary" href={profile.cv.href} download={profile.cv.downloadName} icon={<Download size={16} />}>
+          <ButtonLink variant="secondary" href={t.cv.href} download={t.cv.downloadName} hrefLang={t.cv.hrefLang} icon={<Download size={16} />}>
             {t.hero.ctaCv}
+            {t.cv.note && <span className="ml-1.5 text-xs font-normal text-muted">{t.cv.note}</span>}
           </ButtonLink>
           <ButtonLink variant="ghost" href="#contact" magnetic={false}>
             {t.hero.ctaContact}
@@ -106,8 +108,8 @@ export function Hero() {
       {/* Bandeau « en ce moment » */}
       <div className="fade-up border-t border-line bg-bg/70" style={delay(1000)}>
         <div className="container-page grid gap-4 py-5 sm:grid-cols-3 sm:gap-8">
-          {t.hero.now.map((item) => (
-            <div key={item.label} className="flex flex-col gap-1">
+          {t.hero.now.map((item, i) => (
+            <div key={i} className="flex flex-col gap-1">
               <span className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-muted">{item.label}</span>
               <span className="text-sm text-fg">{item.value}</span>
             </div>

@@ -11,7 +11,7 @@ export function Footer() {
   const socials = [
     { href: profile.github, label: `GitHub, ${t.contact.openInNewTab}`, icon: <GitHubIcon width={18} height={18} />, external: true },
     { href: profile.linkedin, label: `LinkedIn, ${t.contact.openInNewTab}`, icon: <LinkedInIcon width={18} height={18} />, external: true },
-    { href: `mailto:${profile.email}`, label: `E-mail : ${profile.email}`, icon: <Mail size={18} aria-hidden="true" />, external: false },
+    { href: `mailto:${profile.email}`, label: `${t.contact.labels.email}${t.meta.colon}${profile.email}`, icon: <Mail size={18} aria-hidden="true" />, external: false },
   ];
 
   return (
@@ -59,12 +59,14 @@ export function Footer() {
             ))}
           </ul>
           <a
-            href={profile.cv.href}
-            download={profile.cv.downloadName}
+            href={t.cv.href}
+            download={t.cv.downloadName}
+            hrefLang={t.cv.hrefLang}
             className="inline-flex items-center gap-2 text-sm font-medium text-fg underline-offset-4 hover:underline"
           >
             <Download size={16} aria-hidden="true" />
             {t.hero.ctaCv}
+            {t.cv.note && <span className="text-xs font-normal text-muted">{t.cv.note}</span>}
           </a>
         </div>
       </div>

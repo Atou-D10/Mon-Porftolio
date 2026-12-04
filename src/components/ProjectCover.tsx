@@ -15,6 +15,8 @@ export function ProjectCover({ kind }: { kind: CoverKind }) {
         {kind === "survey" && <SurveyArt />}
         {kind === "realestate" && <RealEstateArt />}
         {kind === "ai" && <AiArt />}
+        {kind === "vision" && <VisionArt />}
+        {kind === "agent" && <AgentArt />}
       </svg>
     </div>
   );
@@ -85,7 +87,7 @@ function RealEstateArt() {
           <path d={`M${x + 14} ${y + 30} L${x + 30} ${y + 16} L${x + 46} ${y + 30} V${y + 44} H${x + 14} Z`} className="fill-data/60" />
           <rect x={x + 56} y={y + 18} width="32" height="6" rx="3" className="fill-fg/25" />
           <rect x={x + 56} y={y + 30} width="22" height="6" rx="3" className="fill-fg/15" />
-          {/* Statut : une location impayée signalée */}
+          {/* Statut du bien, mis en avant sur une carte */}
           <rect x={x + 14} y={y + 52} width="40" height="6" rx="3" className={i === 1 ? "fill-signal" : "fill-fg/10"} />
         </g>
       ))}
@@ -117,6 +119,98 @@ function AiArt() {
       {[96, 111, 126].map((x, i) => (
         <circle key={x} cx={x} cy="189" r="4" className="typing-dot fill-data" style={{ animationDelay: `${i * 160}ms` }} />
       ))}
+    </g>
+  );
+}
+
+/** Vue de rue : boîtes de détection, identifiants de suivi et ligne de comptage virtuelle. */
+function VisionArt() {
+  const boxes = [
+    { x: 74, y: 96, w: 64, h: 40, id: "12", counted: true },
+    { x: 182, y: 140, w: 40, h: 30, id: "07", counted: false },
+    { x: 262, y: 70, w: 70, h: 44, id: "31", counted: false },
+  ];
+  return (
+    <g>
+      {/* Chaussée en perspective */}
+      <path d="M40 222 L150 30 H250 L360 222 Z" className="fill-fg/[0.04] stroke-line-strong" strokeWidth="1" />
+      <path d="M200 40 V214" className="stroke-fg/25" strokeWidth="2" strokeDasharray="10 12" />
+      {/* Ligne de comptage */}
+      <path d="M52 158 H348" className="stroke-signal" strokeWidth="2" />
+      <rect x="296" y="164" width="52" height="16" rx="8" className="fill-signal" />
+      <rect x="306" y="169.5" width="32" height="5" rx="2.5" className="fill-on-accent/70" />
+      {/* Objets détectés */}
+      {boxes.map((b, i) => (
+        <g key={b.id} className={`${grow} group-hover:translate-y-1`} style={box("center", i * 70)}>
+          <rect
+            x={b.x}
+            y={b.y}
+            width={b.w}
+            height={b.h}
+            rx="4"
+            fill="none"
+            className={b.counted ? "stroke-signal" : "stroke-data"}
+            strokeWidth="1.5"
+          />
+          <rect x={b.x} y={b.y - 12} width="26" height="11" rx="3" className={b.counted ? "fill-signal" : "fill-data"} />
+          <circle cx={b.x + b.w / 2} cy={b.y + b.h / 2} r="2.5" className={b.counted ? "fill-signal" : "fill-data"} />
+        </g>
+      ))}
+      {/* Barres du graphique par minute */}
+      {[0.5, 0.8, 0.65, 0.35].map((v, i) => (
+        <rect key={i} x={60 + i * 14} y={210 - v * 34} width="9" height={v * 34} rx="2" className="fill-data/60" />
+      ))}
+    </g>
+  );
+}
+
+/** Agent outillé : un email entre, l'agent consulte ses outils, un créneau est réservé après validation humaine. */
+function AgentArt() {
+  const tools = [70, 106, 142];
+  return (
+    <g>
+      {/* Liaisons */}
+      <path d="M112 125 H150" className="stroke-line-strong" strokeWidth="1.5" strokeDasharray="4 4" />
+      {tools.map((y) => (
+        <path key={y} d={`M214 125 C232 125 232 ${y + 9} 250 ${y + 9}`} className="stroke-line-strong" strokeWidth="1" fill="none" />
+      ))}
+      {/* Email entrant */}
+      <g className={`${grow} group-hover:translate-x-1`} style={box("center")}>
+        <rect x="40" y="102" width="72" height="46" rx="6" className="fill-elev stroke-line-strong" strokeWidth="1" />
+        <path d="M42 105 L76 128 L110 105" className="stroke-fg/40" strokeWidth="1.5" fill="none" />
+      </g>
+      {/* Agent */}
+      <circle cx="182" cy="125" r="32" className="fill-data/15 stroke-data" strokeWidth="1.5" />
+      <path d="M182 111 l3.5 8.5 8.5 3.5 -8.5 3.5 -3.5 8.5 -3.5 -8.5 -8.5 -3.5 8.5 -3.5 z" className="fill-data" />
+      {/* Outils : catalogue, agenda, messagerie */}
+      {tools.map((y, i) => (
+        <g key={y} className={`${grow} group-hover:-translate-x-1`} style={box("left", i * 60)}>
+          <rect x="250" y={y} width="56" height="18" rx="9" className="fill-elev stroke-line" strokeWidth="1" />
+          <rect x="262" y={y + 6} width={i === 1 ? 32 : 24} height="6" rx="3" className={i === 1 ? "fill-data" : "fill-fg/25"} />
+        </g>
+      ))}
+      {/* Agenda : créneau réservé */}
+      <g>
+        <rect x="250" y="172" width="110" height="52" rx="6" className="fill-elev stroke-line-strong" strokeWidth="1" />
+        {[0, 1, 2, 3, 4].map((c) =>
+          [0, 1].map((r) => (
+            <rect
+              key={`${c}-${r}`}
+              x={258 + c * 20}
+              y={182 + r * 18}
+              width="14"
+              height="12"
+              rx="2"
+              className={c === 2 && r === 1 ? "fill-signal" : "fill-fg/10"}
+            />
+          )),
+        )}
+      </g>
+      {/* Validation du conseiller */}
+      <g className={`${grow} group-hover:scale-110`} style={box("center", 120)}>
+        <circle cx="352" cy="62" r="16" className="fill-signal" />
+        <path d="M344 62 l6 6 10 -11" className="stroke-on-accent" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
     </g>
   );
 }
