@@ -9,6 +9,7 @@ import { Contact } from "./sections/Contact";
 import { Hero } from "./sections/Hero";
 import { Journey } from "./sections/Journey";
 import { Projects } from "./sections/Projects";
+import { Resume } from "./sections/Resume";
 import { Skills } from "./sections/Skills";
 
 // Les fonctionnalités d'animation sont chargées après le premier rendu
@@ -44,6 +45,9 @@ function Page() {
         </Suspense>
         <Suspense fallback={null}>
           <Journey />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Resume />
         </Suspense>
         <Suspense fallback={null}>
           <Contact />

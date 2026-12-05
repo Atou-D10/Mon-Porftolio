@@ -1,5 +1,5 @@
 /**
- * Données personnelles indépendantes de la langue (source : CV_Atou_DIAGNE_IA.pdf).
+ * Données personnelles indépendantes de la langue (source : CV du dossier public).
  */
 export const profile = {
   firstName: "Atou",

@@ -19,7 +19,7 @@ function frenchSpacing<T>(value: T): T {
 
 /**
  * Contenu français du site.
- * Source de vérité : CV_Atou_DIAGNE_IA.pdf et README des dépôts GitHub.
+ * Source de vérité : CV (public/CV_ATOU_DIAGNE_AI_Data_Developer.pdf) et README des dépôts GitHub.
  */
 export const fr: Content = frenchSpacing<Content>({
   meta: {
@@ -36,7 +36,7 @@ export const fr: Content = frenchSpacing<Content>({
     colon: `${NBSP}: `,
   },
 
-  cv: { href: "/CV_Atou_DIAGNE_IA.pdf", downloadName: "CV_Atou_DIAGNE.pdf", hrefLang: "fr" },
+  cv: { href: "/CV_ATOU_DIAGNE_AI_Data_Developer.pdf", downloadName: "CV_ATOU_DIAGNE_AI_Data_Developer.pdf", hrefLang: "fr" },
 
   nav: {
     skip: "Aller au contenu",
@@ -604,6 +604,31 @@ export const fr: Content = frenchSpacing<Content>({
           { label: "Front", url: "https://github.com/Atou-D10/Gestion_Agence_Immo_front" },
           { label: "API", url: "https://github.com/Atou-D10/Gestion_Agence_Immo" },
         ],
+      },
+    ],
+  },
+
+  resume: {
+    title: "Mon CV",
+    lead: "Découvrez mon parcours, mes compétences et mes réalisations.",
+    download: "Télécharger",
+    view: "Consulter",
+    downloadAria: (version) => `Télécharger le CV, version ${version} (PDF)`,
+    viewAria: (version) => `Consulter le CV, version ${version} (PDF, nouvel onglet)`,
+    versions: [
+      {
+        lang: "en",
+        name: "English",
+        description: "English resume",
+        href: "/CV_ATOU_DIAGNE_AI_Data_Developer_EN.pdf",
+        downloadName: "CV_ATOU_DIAGNE_AI_Data_Developer_EN.pdf",
+      },
+      {
+        lang: "fr",
+        name: "Français",
+        description: "CV en français",
+        href: "/CV_ATOU_DIAGNE_AI_Data_Developer.pdf",
+        downloadName: "CV_ATOU_DIAGNE_AI_Data_Developer.pdf",
       },
     ],
   },

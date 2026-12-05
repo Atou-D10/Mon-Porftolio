@@ -19,8 +19,7 @@ export const en: Content = {
     colon: ": ",
   },
 
-  // TODO: add public/CV_Atou_DIAGNE_EN.pdf, then point href to it, set hrefLang to "en" and remove `note`.
-  cv: { href: "/CV_Atou_DIAGNE_IA.pdf", downloadName: "CV_Atou_DIAGNE.pdf", hrefLang: "fr", note: "(in French)" },
+  cv: { href: "/CV_ATOU_DIAGNE_AI_Data_Developer_EN.pdf", downloadName: "CV_ATOU_DIAGNE_AI_Data_Developer_EN.pdf", hrefLang: "en" },
 
   nav: {
     skip: "Skip to content",
@@ -578,6 +577,31 @@ export const en: Content = {
           { label: "Front", url: "https://github.com/Atou-D10/Gestion_Agence_Immo_front" },
           { label: "API", url: "https://github.com/Atou-D10/Gestion_Agence_Immo" },
         ],
+      },
+    ],
+  },
+
+  resume: {
+    title: "My CV",
+    lead: "Discover my background, skills and achievements.",
+    download: "Download",
+    view: "View",
+    downloadAria: (version) => `Download the CV, ${version} version (PDF)`,
+    viewAria: (version) => `View the CV, ${version} version (PDF, opens in a new tab)`,
+    versions: [
+      {
+        lang: "en",
+        name: "English",
+        description: "English resume",
+        href: "/CV_ATOU_DIAGNE_AI_Data_Developer_EN.pdf",
+        downloadName: "CV_ATOU_DIAGNE_AI_Data_Developer_EN.pdf",
+      },
+      {
+        lang: "fr",
+        name: "Français",
+        description: "CV en français",
+        href: "/CV_ATOU_DIAGNE_AI_Data_Developer.pdf",
+        downloadName: "CV_ATOU_DIAGNE_AI_Data_Developer.pdf",
       },
     ],
   },

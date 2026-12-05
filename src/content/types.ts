@@ -194,6 +194,17 @@ export interface Content {
       }[];
     };
   };
+  /** Section CV : une version par langue, l'anglaise en premier (recruteurs internationaux). */
+  resume: {
+    title: string;
+    lead: string;
+    download: string;
+    view: string;
+    downloadAria: (version: string) => string;
+    viewAria: (version: string) => string;
+    /** Nom et description restent dans la langue du CV (attribut lang). */
+    versions: { lang: Locale; name: string; description: string; href: string; downloadName: string }[];
+  };
   journey: {
     title: string;
     lead: string;
