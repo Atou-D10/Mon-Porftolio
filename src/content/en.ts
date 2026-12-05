@@ -675,7 +675,7 @@ export const en: Content = {
 
   contact: {
     title: "Contact",
-    lead: "An internship, a junior role, a freelance assignment or an international collaboration in AI, data science or software development? Drop me a line.",
+    lead: "Open to professional opportunities and collaborations in AI, Data Science and software development, in Senegal and internationally. Let’s talk!",
     pitch: "Let's talk about your project.",
     form: {
       label: "Contact form",

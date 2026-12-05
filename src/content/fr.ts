@@ -703,7 +703,7 @@ export const fr: Content = frenchSpacing<Content>({
 
   contact: {
     title: "Contact",
-    lead: "Stage, poste junior, mission freelance ou collaboration à l'international en IA, data science ou développement logiciel : écrivez-moi.",
+    lead: "Ouvert aux opportunités professionnelles et aux collaborations en IA, Data Science et développement logiciel, au Sénégal comme à l’international. Échangeons !",
     pitch: "Parlons de votre projet.",
     form: {
       label: "Formulaire de contact",
