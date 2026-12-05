@@ -63,7 +63,7 @@ svg{position:absolute;right:80px;bottom:150px}
 <svg width="360" height="200" viewBox="0 0 360 200"><polyline points="10,180 90,120 170,150 250,70 340,20" fill="none" stroke="#3DD9C1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
 <g fill="#3DD9C1"><circle cx="10" cy="180" r="8"/><circle cx="90" cy="120" r="8"/><circle cx="170" cy="150" r="8"/><circle cx="250" cy="70" r="8"/></g><circle cx="340" cy="20" r="12" fill="#FF8A3D"/></svg>
 <div class="wrap"><div class="top"><span><i class="dot" style="background:#3DD9C1"></i>Dakar, Sénégal</span><span>atou-diagne-portfolio.netlify.app</span></div>
-<div><h1>Atou<br>Diagne<span>.</span></h1><p class="roles"><b>&gt;</b>Data Analyst · Data Scientist · Développeur Fullstack</p></div></div>
+<div><h1>Atou<br>Diagne<span>.</span></h1><p class="roles"><b>&gt;</b>AI &amp; Data Developer · Data Science · ML · LLM</p></div></div>
 </body></html>`;
 
 const tmp = await mkdtemp(path.join(root, "node_modules", ".og-"));

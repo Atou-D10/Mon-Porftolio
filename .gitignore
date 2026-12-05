@@ -23,3 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 dist-ssr
+
+# Variables d'environnement locales (voir .env.example)
+.env
+.env.*
+!.env.example

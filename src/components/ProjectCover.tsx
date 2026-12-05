@@ -17,6 +17,7 @@ export function ProjectCover({ kind }: { kind: CoverKind }) {
         {kind === "ai" && <AiArt />}
         {kind === "vision" && <VisionArt />}
         {kind === "agent" && <AgentArt />}
+        {kind === "churn" && <ChurnArt />}
       </svg>
     </div>
   );
@@ -211,6 +212,53 @@ function AgentArt() {
         <circle cx="352" cy="62" r="16" className="fill-signal" />
         <path d="M344 62 l6 6 10 -11" className="stroke-on-accent" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
       </g>
+    </g>
+  );
+}
+
+/**
+ * Churn : anneau de la part de départs (26,5 %) et taux de départ par type de contrat
+ * (mensuel 42,7 %, un an 11,3 %, deux ans 2,8 %), aux proportions réelles du jeu de données.
+ */
+function ChurnArt() {
+  const r = 52;
+  const c = 2 * Math.PI * r;
+  const bars = [0.427, 0.113, 0.028];
+  return (
+    <g>
+      {/* Anneau : 26,5 % de départs */}
+      <circle cx="110" cy="125" r={r} fill="none" className="stroke-fg/10" strokeWidth="16" />
+      <circle
+        cx="110"
+        cy="125"
+        r={r}
+        fill="none"
+        className="stroke-signal"
+        strokeWidth="16"
+        strokeDasharray={`${c * 0.265} ${c}`}
+        transform="rotate(-90 110 125)"
+      />
+      <rect x="88" y="119" width="44" height="6" rx="3" className="fill-fg/30" />
+      <rect x="96" y="130" width="28" height="5" rx="2.5" className="fill-fg/15" />
+      {/* Taux de départ par contrat */}
+      <path d="M206 206 H366" className="stroke-line-strong" strokeWidth="1" />
+      {bars.map((v, i) => {
+        const h = (v / 0.427) * 140;
+        return (
+          <g key={i}>
+            <rect
+              x={222 + i * 48}
+              y={206 - h}
+              width="30"
+              height={h}
+              rx="4"
+              className={`${i === 0 ? "fill-signal" : "fill-data/70"} ${grow} group-hover:scale-y-[1.04]`}
+              style={box("bottom", i * 60)}
+            />
+            <rect x={225 + i * 48} y="214" width="24" height="5" rx="2.5" className="fill-fg/20" />
+          </g>
+        );
+      })}
     </g>
   );
 }

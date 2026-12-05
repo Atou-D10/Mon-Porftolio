@@ -1,63 +1,51 @@
 import { Reveal } from "../components/Reveal";
 import { SectionHeading } from "../components/SectionHeading";
-import { useContent, type SkillGroup } from "../content";
+import { useContent, type SkillGroup, type SkillLevel } from "../content";
 
-/**
- * Accent et grille de chaque groupe. Le nombre de colonnes est choisi pour que
- * chaque ligne soit complète (4 sous-catégories → 2 colonnes, 6 → 2 ou 3,
- * 3 → 3) : aucune case vide, en bureau comme en mobile.
- */
-const groupStyles: Record<SkillGroup["id"], { dot: string; core: string; soft: string; grid: string; letter: string }> = {
-  data: {
-    dot: "bg-data",
-    core: "skill-solid-data",
-    soft: "skill-soft-data",
-    grid: "sm:grid-cols-2",
-    letter: "A",
-  },
-  dev: {
-    dot: "bg-signal",
-    core: "skill-solid-signal",
-    soft: "skill-soft-signal",
-    grid: "sm:grid-cols-2 lg:grid-cols-3",
-    letter: "B",
-  },
-  tools: {
-    // Outils : même teinte que le développement (aucune compétence en gris)
-    dot: "bg-signal",
-    core: "skill-solid-signal",
-    soft: "skill-soft-signal",
-    grid: "md:grid-cols-3",
-    letter: "C",
-  },
+type Tone = "data" | "signal";
+
+/** Data, ML et IA en turquoise ; développement et outils en orange (aucune compétence en gris). */
+const groupTone: Record<SkillGroup["id"], Tone> = { data: "data", ml: "data", ai: "data", dev: "signal", tools: "signal" };
+
+/** Classe de chaque niveau (voir .skill-* dans index.css). */
+const levelClass: Record<SkillLevel, Record<Tone, string>> = {
+  project: { data: "skill-solid-data", signal: "skill-solid-signal" },
+  operational: { data: "skill-soft-data", signal: "skill-soft-signal" },
+  learning: { data: "skill-learning-data", signal: "skill-learning-signal" },
 };
+
+const LEVELS: SkillLevel[] = ["project", "operational", "learning"];
+
+/** Colonnes selon le nombre de sous-catégories, pour que chaque ligne soit complète. */
+const gridFor = (count: number) => (count % 3 === 0 ? "md:grid-cols-3" : count % 2 === 0 ? "sm:grid-cols-2" : "");
+
+const itemsOf = (block: SkillGroup["blocks"][number], level: SkillLevel) =>
+  level === "project" ? block.project : level === "operational" ? block.operational : (block.learning ?? []);
 
 export function Skills() {
   const { skills } = useContent();
+  // La légende ne montre que les niveaux réellement utilisés
+  const used = LEVELS.filter((level) => skills.groups.some((g) => g.blocks.some((b) => itemsOf(b, level).length > 0)));
 
   return (
     <section id="competences" aria-labelledby="skills-title" className="relative py-24 md:py-32">
       <div className="container-page">
         <SectionHeading index={2} title={skills.title} lead={skills.lead} id="skills-title" />
 
-        {/* Légende : plein (projet public) · atténué (maîtrisé, sans projet public) */}
         <Reveal className="mb-8 border-b border-line pb-4 font-mono text-xs text-muted">
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span className="inline-flex items-center gap-2">
-              <span aria-hidden="true" className="skill-solid-data h-3 w-5 rounded-full border" />
-              {skills.legend.core}
-            </span>
-            <span aria-hidden="true" className="hidden sm:inline">·</span>
-            <span className="inline-flex items-center gap-2">
-              <span aria-hidden="true" className="skill-soft-data h-3 w-5 rounded-full border" />
-              {skills.legend.secondary}
-            </span>
-          </p>
+          <ul className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            {used.map((level) => (
+              <li key={level} className="inline-flex items-center gap-2">
+                <span aria-hidden="true" className={`${levelClass[level].data} h-3 w-5 rounded-full border`} />
+                {skills.legend[level]}
+              </li>
+            ))}
+          </ul>
         </Reveal>
 
         <div className="flex flex-col gap-6 md:gap-8">
-          {skills.groups.map((group) => (
-            <SkillPanel key={group.id} group={group} legend={skills.legend} />
+          {skills.groups.map((group, i) => (
+            <SkillPanel key={group.id} group={group} legend={skills.legend} letter={String.fromCharCode(65 + i)} />
           ))}
         </div>
       </div>
@@ -65,18 +53,17 @@ export function Skills() {
   );
 }
 
-function SkillPanel({ group, legend }: { group: SkillGroup; legend: { core: string; secondary: string } }) {
-  const style = groupStyles[group.id];
+function SkillPanel({ group, legend, letter }: { group: SkillGroup; legend: Record<SkillLevel, string>; letter: string }) {
+  const tone = groupTone[group.id];
   const titleId = `skills-${group.id}`;
 
   return (
     <Reveal as="article" aria-labelledby={titleId} className="overflow-hidden rounded-3xl border border-line bg-elev/40">
-      {/* En-tête du groupe */}
       <header className="flex flex-col gap-2 border-b border-line px-6 py-5 md:flex-row md:items-center md:gap-8 md:px-7">
-        <h3 id={titleId} className="flex shrink-0 items-center gap-3 text-2xl font-semibold md:w-64">
-          <span aria-hidden="true" className={`size-2.5 rounded-full ${style.dot}`} />
+        <h3 id={titleId} className="flex shrink-0 items-center gap-3 text-xl font-semibold sm:text-2xl md:w-[22rem]">
+          <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${tone === "data" ? "bg-data" : "bg-signal"}`} />
           <span aria-hidden="true" className="font-mono text-xs font-normal text-muted">
-            {style.letter}
+            {letter}
           </span>
           {group.title}
         </h3>
@@ -84,37 +71,27 @@ function SkillPanel({ group, legend }: { group: SkillGroup; legend: { core: stri
       </header>
 
       {/* Sous-catégories : lignes de 1 px dessinées par l'espacement sur fond « line » */}
-      <div className={`grid gap-px bg-line ${style.grid}`}>
+      <div className={`grid gap-px bg-line ${gridFor(group.blocks.length)}`}>
         {group.blocks.map((block, i) => (
-          <Reveal key={i} delay={60 * i} className="flex flex-col gap-4 bg-bg p-6 md:p-7">
+          <div key={i} className="flex flex-col gap-3 bg-bg p-6 md:p-7">
             <h4 className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-muted">{block.label}</h4>
-
-            {block.core.length > 0 && (
-              <ul aria-label={`${block.label}, ${legend.core.toLowerCase()}`} className="flex flex-wrap gap-2">
-                {block.core.map((name) => (
-                  <li
-                    key={name}
-                    className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-transform duration-300 ease-out-expo hover:-translate-y-0.5 ${style.core}`}
-                  >
-                    {name}
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            {block.items.length > 0 && (
-              <ul aria-label={`${block.label}, ${legend.secondary.toLowerCase()}`} className="flex flex-wrap gap-2">
-                {block.items.map((name) => (
-                  <li
-                    key={name}
-                    className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-transform duration-300 ease-out-expo hover:-translate-y-0.5 ${style.soft}`}
-                  >
-                    {name}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Reveal>
+            {LEVELS.map((level) => {
+              const items = itemsOf(block, level);
+              if (items.length === 0) return null;
+              return (
+                <ul key={level} aria-label={`${block.label}, ${legend[level].toLowerCase()}`} className="flex flex-wrap gap-2">
+                  {items.map((name) => (
+                    <li
+                      key={name}
+                      className={`rounded-full border px-3 py-1.5 text-sm ${level === "project" ? "font-semibold" : "font-medium"} ${levelClass[level][tone]}`}
+                    >
+                      {name}
+                    </li>
+                  ))}
+                </ul>
+              );
+            })}
+          </div>
         ))}
       </div>
     </Reveal>

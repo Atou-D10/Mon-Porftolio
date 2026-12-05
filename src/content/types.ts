@@ -8,27 +8,40 @@ export type Locale = "fr" | "en";
 
 export type SectionId = "accueil" | "a-propos" | "competences" | "projets" | "parcours" | "contact";
 
-export type ProjectCategory = "data" | "web";
+/** Filtres de la section Projets. Un projet peut appartenir à plusieurs catégories. */
+export type ProjectCategory = "ai" | "ml" | "vision" | "software";
 
 /** Visuel généré affiché sur les cartes des projets phares (aucune photo). */
-export type ProjectCover = "survey" | "realestate" | "ai" | "vision" | "agent";
+export type ProjectCover = "survey" | "realestate" | "ai" | "vision" | "agent" | "churn";
 
 export interface Project {
   slug: string;
-  /** Un projet peut apparaître dans plusieurs filtres (ex. data + web). */
   categories: ProjectCategory[];
   /** Projet phare : grande carte avec visuel. Sinon, ligne compacte. */
   featured?: { cover: ProjectCover };
+  /** Projet encore en développement : badge « En cours », jamais présenté comme terminé. */
+  inProgress?: boolean;
   title: string;
   subtitle?: string;
-  description: string;
-  /** Précision factuelle affichée à part (données simulées, module de démonstration…). */
-  note?: string;
-  highlights?: string[];
-  /** Étude de cas : problème, données, méthode, résultat (uniquement des faits vérifiables dans le dépôt). */
-  caseStudy?: { problem: string; data: string; method: string; result: string };
-  /** Projet de groupe : libellé (« Projet de groupe · 3 personnes ») et rôle personnel, établi d'après l'historique Git. */
-  team?: { label: string; role: string };
+  /** Résumé de la carte : le problème et la solution en une ou deux phrases. */
+  summary: string;
+  /** Chiffre clé affiché sur la carte (uniquement un résultat mesuré dans le dépôt). */
+  keyResult?: { value: string; label: string };
+  /**
+   * Étude de cas, affichée dans la fenêtre de détail.
+   * Uniquement des faits vérifiables dans le dépôt (README, notebooks, rapports, historique Git).
+   */
+  caseStudy: {
+    problem: string;
+    solution: string;
+    data: string;
+    approach: string[];
+    results: string[];
+    /** Limites ou état d'avancement, présentés honnêtement. */
+    limits?: string;
+  };
+  /** Contribution : projet individuel ou de groupe ; pour un groupe, rôle établi d'après l'historique Git. */
+  team: { label: string; short: string; role: string };
   stack: string[];
   /** Dépôts GitHub : un ou plusieurs (ex. front et API). */
   repos: { label: string; url: string }[];
@@ -36,12 +49,18 @@ export interface Project {
   demo?: string;
 }
 
+/** Niveaux de compétence, sans pourcentage : la preuve est un dépôt public, pas une auto-évaluation chiffrée. */
+export type SkillLevel = "project" | "operational" | "learning";
+
 export interface SkillGroup {
-  id: "data" | "dev" | "tools";
+  id: "data" | "ml" | "ai" | "dev" | "tools";
   title: string;
   description: string;
-  /** Sous-catégories : `core` = compétences principales (mises en avant), `items` = complémentaires. */
-  blocks: { label: string; core: string[]; items: string[] }[];
+  /**
+   * Sous-catégories. `project` : utilisée dans au moins un dépôt public ;
+   * `operational` : maîtrisée, sans dépôt public ; `learning` : en cours d'apprentissage.
+   */
+  blocks: { label: string; project: string[]; operational: string[]; learning?: string[] }[];
 }
 
 export interface EducationItem {
@@ -51,10 +70,10 @@ export interface EducationItem {
   period: string;
   /** Formation en cours : badge « En cours » et point pulsé. */
   current?: boolean;
+  /** Précision affichée sous l'établissement (ex. année en cours d'un cursus). */
+  detail?: string;
   /** Mention obtenue (badge discret à côté de l'établissement). */
   mention?: string;
-  /** Sous-éléments d'une entrée groupée (ex. certificats d'un même organisme). */
-  items?: { title: string; period: string }[];
 }
 
 export interface ExperienceItem {
@@ -92,17 +111,20 @@ export interface Content {
     closeMenu: string;
     /** Complément lu après le nom sur le lien du logo. */
     homeSuffix: string;
+    /** Lien GitHub de la navigation (nom accessible, ouvre un nouvel onglet). */
+    github: string;
     /** Nom accessible du sélecteur de langue. */
     languageLabel: string;
   };
   hero: {
     location: string;
+    /** Intitulé de poste affiché sous le nom. */
+    headline: string;
     rolesLabel: string;
     roles: string[];
     pitch: string;
     ctaProjects: string;
     ctaCv: string;
-    ctaContact: string;
     tracks: { data: string; fullstack: string };
     now: { label: string; value: string }[];
     scroll: string;
@@ -127,7 +149,7 @@ export interface Content {
   skills: {
     title: string;
     lead: string;
-    legend: { core: string; secondary: string };
+    legend: Record<SkillLevel, string>;
     groups: SkillGroup[];
   };
   projects: {
@@ -141,9 +163,23 @@ export interface Content {
     repoLinkLabel: (project: string, repo: string) => string;
     demoLabel: string;
     demoLinkLabel: (project: string) => string;
-    noteLabel: string;
-    caseLabels: { problem: string; data: string; method: string; result: string };
+    inProgressLabel: string;
+    caseLabels: {
+      problem: string;
+      solution: string;
+      data: string;
+      approach: string;
+      results: string;
+      limits: string;
+      role: string;
+      stack: string;
+      links: string;
+    };
     roleLabel: string;
+    /** Bouton d'ouverture de l'étude de cas (texte visible) et son nom accessible. */
+    detailsLabel: string;
+    detailsLinkLabel: (project: string) => string;
+    closeLabel: string;
     items: Project[];
     /** Ligne discrète sous la grille : projets plus anciens, sans étude de cas. */
     other: {
@@ -161,10 +197,10 @@ export interface Content {
   journey: {
     title: string;
     lead: string;
-    educationTitle: string;
+    /** Diplômes, formations professionnelles et certifications, présentés séparément. */
+    education: { id: "degrees" | "training" | "certifications"; title: string; items: EducationItem[] }[];
     experienceTitle: string;
     currentLabel: string;
-    education: EducationItem[];
     experience: ExperienceItem[];
   };
   contact: {
@@ -176,18 +212,29 @@ export interface Content {
       label: string;
       name: string;
       email: string;
+      subject: string;
       message: string;
       required: string;
+      /** Aide affichée sous le champ message (longueur minimale). */
+      messageHint: string;
       submit: string;
       sending: string;
       successTitle: string;
       successText: string;
       sendAnother: string;
-      /** Message d'erreur : texte, puis lien vers l'e-mail, puis fin de phrase. */
+      /** Cause de l'échec d'envoi, suivie de errorBefore + lien e-mail + errorAfter. */
+      failure: { network: string; server: string; config: string };
       errorBefore: string;
       errorLink: string;
       errorAfter: string;
-      errors: { name: string; email: string; emailInvalid: string; message: string };
+      errors: {
+        name: string;
+        email: string;
+        emailInvalid: string;
+        subject: string;
+        message: string;
+        messageShort: string;
+      };
       honeypot: string;
     };
     channelsTitle: string;

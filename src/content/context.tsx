@@ -8,6 +8,7 @@ const dictionaries: Record<Locale, Content> = { fr, en };
 export const LOCALES: Locale[] = ["fr", "en"];
 
 const STORAGE_KEY = "lang";
+const SITE_URL = "https://atou-diagne-portfolio.netlify.app";
 const isLocale = (v: unknown): v is Locale => v === "fr" || v === "en";
 
 /**
@@ -45,11 +46,18 @@ function applyDocumentMeta(t: Content) {
   const set = (selector: string, value: string) => d.head.querySelector(selector)?.setAttribute("content", value);
   set('meta[name="description"]', t.meta.description);
   set('meta[property="og:locale"]', t.meta.ogLocale);
+  set('meta[property="og:locale:alternate"]', t.meta.lang === "fr" ? "en_GB" : "fr_FR");
   set('meta[property="og:title"]', t.meta.title);
   set('meta[property="og:description"]', t.meta.ogDescription);
   set('meta[property="og:image:alt"]', t.meta.ogImageAlt);
   set('meta[name="twitter:title"]', t.meta.title);
   set('meta[name="twitter:description"]', t.meta.twitterDescription);
+  set('meta[name="twitter:image:alt"]', t.meta.ogImageAlt);
+  // Chaque version linguistique est sa propre URL canonique (cohérent avec les balises hreflang)
+  const url = new URL("/", SITE_URL);
+  if (t.meta.lang !== "fr") url.searchParams.set("lang", t.meta.lang);
+  d.head.querySelector('link[rel="canonical"]')?.setAttribute("href", url.href);
+  set('meta[property="og:url"]', url.href);
 }
 
 /**

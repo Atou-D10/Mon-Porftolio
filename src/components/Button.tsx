@@ -1,7 +1,7 @@
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 import { Magnetic } from "./Magnetic";
 
-type Variant = "primary" | "secondary" | "ghost";
+type Variant = "primary" | "secondary" | "quiet" | "ghost";
 
 interface ButtonLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   variant?: Variant;
@@ -15,6 +15,7 @@ const base =
 const variants: Record<Variant, string> = {
   primary: "bg-signal text-on-accent shadow-[0_8px_30px_-8px_var(--glow)] hover:shadow-[0_12px_40px_-6px_var(--signal)]",
   secondary: "border border-line-strong bg-elev/60 text-fg backdrop-blur hover:border-fg",
+  quiet: "border border-line text-fg/90 hover:border-line-strong hover:bg-soft hover:text-fg",
   ghost: "px-2 text-fg underline-offset-8 hover:text-signal hover:underline",
 };
 
@@ -31,5 +32,5 @@ export function ButtonLink({ variant = "primary", icon, magnetic = true, classNa
     </a>
   );
 
-  return magnetic ? <Magnetic>{link}</Magnetic> : link;
+  return magnetic ? <Magnetic className={className.includes("w-full") ? "flex w-full sm:inline-flex sm:w-auto" : undefined}>{link}</Magnetic> : link;
 }

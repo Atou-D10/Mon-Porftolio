@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react";
 import { profile, useContent } from "../content";
-import { TiltCard } from "./TiltCard";
 
 /**
  * Carte portrait de la section À propos.
@@ -18,7 +17,7 @@ export function Portrait() {
   const { portrait, photo } = about;
 
   return (
-    <TiltCard className={photo ? "rounded-3xl" : "h-full rounded-3xl"}>
+    <div className={photo ? "rounded-3xl" : "h-full rounded-3xl"}>
       <figure
         className={`grain relative overflow-hidden rounded-3xl border border-line bg-elev ${
           photo ? "aspect-[4/5]" : "aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto lg:h-full lg:min-h-80"
@@ -65,7 +64,7 @@ export function Portrait() {
           </p>
         )}
       </figure>
-    </TiltCard>
+    </div>
   );
 }
 

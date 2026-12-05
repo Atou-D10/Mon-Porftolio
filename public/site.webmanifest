@@ -1,6 +1,7 @@
 {
   "name": "Atou Diagne | Portfolio",
   "short_name": "Atou Diagne",
+  "description": "Portfolio d'Atou Diagne, AI & Data Developer basé à Dakar.",
   "lang": "fr",
   "start_url": "/",
   "display": "standalone",

@@ -7,6 +7,8 @@ import { useReducedMotion } from "../lib/hooks";
 
 export function Journey() {
   const { journey } = useContent();
+  const degrees = journey.education.find((g) => g.id === "degrees");
+  const others = journey.education.filter((g) => g.id !== "degrees");
 
   return (
     <section id="parcours" aria-labelledby="journey-title" className="relative py-24 md:py-32">
@@ -14,13 +16,40 @@ export function Journey() {
         <SectionHeading index={4} title={journey.title} lead={journey.lead} id="journey-title" />
 
         <div className="flex flex-col gap-16 md:gap-20">
-          {/* 1. Formations : timeline */}
-          <div>
-            <SubHeading dot="bg-data" title={journey.educationTitle} />
-            <Timeline items={journey.education} currentLabel={journey.currentLabel} />
+          {/* 1. Diplômes : timeline ; 2. formation professionnelle et certifications : cartes côte à côte */}
+          {degrees && (
+            <div>
+              <SubHeading dot="bg-data" title={degrees.title} />
+              <Timeline items={degrees.items} currentLabel={journey.currentLabel} />
+            </div>
+          )}
+
+          <div className="grid gap-12 md:grid-cols-2 md:gap-8">
+            {others.map((group) => (
+              <div key={group.id}>
+                <SubHeading dot="bg-data" title={group.title} />
+                <ul className="grid gap-3">
+                  {group.items.map((item, i) => (
+                    <Reveal
+                      as="li"
+                      key={i}
+                      delay={i * 60}
+                      className="flex flex-col gap-1.5 rounded-2xl border border-line bg-elev/50 p-5 transition-colors duration-300 hover:border-line-strong"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                        <p className="font-mono text-xs text-muted">{item.period}</p>
+                        {item.current && <Badge tone="data">{journey.currentLabel}</Badge>}
+                      </div>
+                      <h4 className="text-lg font-semibold leading-snug">{item.title}</h4>
+                      <p className="text-sm text-muted">{item.org}</p>
+                    </Reveal>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
 
-          {/* 2. Expérience professionnelle : carte pleine largeur */}
+          {/* 3. Expérience professionnelle : carte pleine largeur */}
           <div>
             <SubHeading dot="bg-signal" title={journey.experienceTitle} />
             <div className="flex flex-col gap-6">
@@ -134,17 +163,8 @@ function Timeline({ items, currentLabel }: { items: EducationItem[]; currentLabe
               <span>{item.org}</span>
               {item.mention && <Badge tone="neutral">{item.mention}</Badge>}
             </p>
+            {item.detail && <p className="mt-2 font-mono text-xs text-data">{item.detail}</p>}
 
-            {item.items && (
-              <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-                {item.items.map((sub, j) => (
-                  <li key={j} className="rounded-xl border border-line px-4 py-3">
-                    <p className="text-sm font-medium">{sub.title}</p>
-                    <p className="mt-0.5 font-mono text-xs text-muted">{sub.period}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
           </div>
         </Reveal>
       ))}

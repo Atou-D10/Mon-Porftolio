@@ -3,6 +3,7 @@ import { Download, Menu, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { profile, useContent } from "../content";
 import { useActiveSection } from "../lib/hooks";
+import { GitHubIcon } from "./BrandIcons";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -96,6 +97,16 @@ export function Header() {
 
         <div className="flex items-center gap-2">
           <LanguageSwitcher className="hidden md:flex" />
+          <a
+            href={profile.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t.nav.github}
+            title="GitHub"
+            className="hidden size-10 place-items-center rounded-full border border-line text-fg transition-colors hover:border-line-strong hover:bg-soft md:grid"
+          >
+            <GitHubIcon width={18} height={18} />
+          </a>
           <ThemeToggle />
           <a
             href={t.cv.href}
@@ -166,7 +177,18 @@ export function Header() {
                 {t.hero.ctaCv}
                 {t.cv.note && <span className="text-xs font-normal opacity-80">{t.cv.note}</span>}
               </a>
-              <LanguageSwitcher className="flex" large />
+              <div className="flex items-center gap-3">
+                <a
+                  href={profile.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t.nav.github}
+                  className="grid size-11 place-items-center rounded-full border border-line text-fg"
+                >
+                  <GitHubIcon width={20} height={20} />
+                </a>
+                <LanguageSwitcher className="flex" large />
+              </div>
             </div>
           </m.nav>
         )}

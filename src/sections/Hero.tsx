@@ -48,7 +48,7 @@ export function Hero() {
             </span>
             {t.hero.location}
           </p>
-          <p aria-hidden="true" className="flex items-center gap-5">
+          <p aria-hidden="true" className="hidden items-center gap-5 sm:flex">
             <span className="inline-flex items-center gap-2">
               <span className="size-2 rounded-full bg-data" />
               {t.hero.tracks.data}
@@ -62,7 +62,7 @@ export function Hero() {
 
         <h1 id="hero-title" className="font-display text-[clamp(3.6rem,18vw,11rem)] font-semibold leading-[0.88] tracking-[-0.045em]">
           <span className="sr-only">
-            {firstName} {lastName}
+            {firstName} {lastName}, {t.hero.headline}
           </span>
           <span aria-hidden="true" className="block">
             <AnimatedWord word={firstName} />
@@ -75,32 +75,51 @@ export function Hero() {
           </span>
         </h1>
 
-        <p className="fade-up mt-8 flex min-h-[1.75rem] items-center font-mono text-base sm:text-xl" style={delay(550)}>
+        {/* Intitulé de poste, puis spécialités qui défilent */}
+        <p aria-hidden="true" className="fade-up mt-8 font-display text-2xl font-semibold tracking-tight sm:text-4xl" style={delay(500)}>
+          {t.hero.headline}
+        </p>
+
+        <p className="fade-up mt-3 flex items-center font-mono text-sm text-muted sm:text-lg" style={delay(600)}>
           <span className="sr-only">{t.hero.rolesLabel}</span>
           <span aria-hidden="true" className="mr-3 text-signal">
             &gt;
           </span>
-          <span aria-hidden="true">
-            {/* Clé par langue : le défilement repart du premier rôle traduit */}
-            <RoleRotator key={t.meta.lang} roles={t.hero.roles} />
+          {/* Largeur réservée pour le rôle le plus long : pas de saut de ligne ni de décalage pendant l'animation */}
+          <span aria-hidden="true" className="inline-grid whitespace-nowrap text-fg">
+            {t.hero.roles.map((role) => (
+              <span key={role} className="invisible col-start-1 row-start-1">
+                {role}
+              </span>
+            ))}
+            <span className="col-start-1 row-start-1 inline-flex items-center">
+              {/* Clé par langue : le défilement repart du premier rôle traduit */}
+              <RoleRotator key={t.meta.lang} roles={t.hero.roles} />
+              <span className="caret ml-1 inline-block h-[1.1em] w-[0.5em] bg-signal" />
+            </span>
           </span>
-          <span aria-hidden="true" className="caret ml-1 inline-block h-[1.1em] w-[0.5em] bg-signal" />
         </p>
 
-        <p className="fade-up mt-6 max-w-2xl text-lg text-muted sm:text-xl" style={delay(700)}>
+        <p className="fade-up mt-6 max-w-2xl text-lg leading-relaxed text-muted sm:text-xl" style={delay(700)}>
           {t.hero.pitch}
         </p>
 
-        <div className="fade-up mt-10 flex flex-wrap items-center gap-3" style={delay(850)}>
-          <ButtonLink href="#projets" icon={<ArrowRight size={16} />}>
+        {/* Deux appels à l'action : projets (principal), CV (secondaire, discret). Empilés sur mobile. */}
+        <div className="fade-up mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4" style={delay(850)}>
+          <ButtonLink href="#projets" icon={<ArrowRight size={16} />} className="w-full sm:w-auto">
             {t.hero.ctaProjects}
           </ButtonLink>
-          <ButtonLink variant="secondary" href={t.cv.href} download={t.cv.downloadName} hrefLang={t.cv.hrefLang} icon={<Download size={16} />}>
+          <ButtonLink
+            variant="quiet"
+            href={t.cv.href}
+            download={t.cv.downloadName}
+            hrefLang={t.cv.hrefLang}
+            icon={<Download size={16} />}
+            magnetic={false}
+            className="w-full sm:w-auto"
+          >
             {t.hero.ctaCv}
             {t.cv.note && <span className="ml-1.5 text-xs font-normal text-muted">{t.cv.note}</span>}
-          </ButtonLink>
-          <ButtonLink variant="ghost" href="#contact" magnetic={false}>
-            {t.hero.ctaContact}
           </ButtonLink>
         </div>
       </div>

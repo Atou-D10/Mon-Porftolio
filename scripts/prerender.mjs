@@ -1,8 +1,6 @@
 /**
  * Prérendu statique : injecte le HTML de l'application dans dist/index.html.
- * - le contenu est lisible par les moteurs de recherche sans JavaScript ;
- * - le formulaire de contact est présent dans le HTML, ce qui permet
- *   à Netlify Forms de le détecter au déploiement.
+ * le contenu est lisible par les moteurs de recherche sans JavaScript.
  * Ajoute aussi le préchargement des polices utilisées au-dessus de la ligne de flottaison.
  */
 import { readFile, writeFile, readdir, rm } from "node:fs/promises";

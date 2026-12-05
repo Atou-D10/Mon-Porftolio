@@ -271,7 +271,7 @@
   animation: timeline-pulse 2.2s var(--ease-out-expo) infinite;
 }
 
-/* Indicateur de saisie du visuel « AI Workspace » (components/ProjectCover.tsx) */
+/* Indicateur de saisie du visuel de l'assistant RAG (components/ProjectCover.tsx) */
 @keyframes typing {
   0%,
   60%,
@@ -409,4 +409,44 @@
 /* Page prérendue en français affichée dans une autre langue : masquée jusqu'au rendu traduit (voir index.html). */
 html[data-lang-pending] #root {
   visibility: hidden;
+}
+
+/* En apprentissage : bordure pointillée fine, texte un peu plus discret (contraste toujours ≥ 4,5:1). */
+.skill-learning-data {
+  border-color: color-mix(in oklab, var(--data) 40%, transparent);
+  border-style: dotted;
+  background-color: transparent;
+  color: color-mix(in oklab, var(--data) 60%, var(--fg));
+}
+.skill-learning-signal {
+  border-color: color-mix(in oklab, var(--signal) 40%, transparent);
+  border-style: dotted;
+  background-color: transparent;
+  color: color-mix(in oklab, var(--signal) 60%, var(--fg));
+}
+
+/* Fenêtre de détail des projets (sections/Projects.tsx) : apparition douce, page figée dessous. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+.project-dialog[open] {
+  animation: dialog-in 0.35s var(--ease-out-expo);
+}
+
+.project-dialog[open]::backdrop {
+  animation: backdrop-in 0.3s ease-out;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.98);
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
 }

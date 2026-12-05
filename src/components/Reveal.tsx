@@ -18,7 +18,8 @@ function getObserver() {
           }
         });
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.05 },
+      // Seuil 0 : un bloc très haut (liste des projets sur mobile) apparaît dès qu'il entre à l'écran
+      { rootMargin: "0px 0px -8% 0px", threshold: 0 },
     );
   }
   return observer;

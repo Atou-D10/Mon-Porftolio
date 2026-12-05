@@ -1,20 +1,20 @@
 import { AnimatePresence, m } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Check, Copy, Mail, MapPin } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Copy, Loader2, Mail, MapPin } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { GitHubIcon, LinkedInIcon } from "../components/BrandIcons";
 import { Magnetic } from "../components/Magnetic";
 import { Reveal } from "../components/Reveal";
 import { SectionHeading } from "../components/SectionHeading";
 import { profile, useContent, type Content } from "../content";
+import { sendContactMessage, type SendResult } from "../lib/formspree";
 
 type ContactContent = Content["contact"];
 type Status = "idle" | "sending" | "success" | "error";
-type Field = "name" | "email" | "message";
+type Field = "name" | "email" | "subject" | "message";
 /** Erreurs stockées par clé (et non par texte) : elles suivent la langue active. */
 type Errors = Partial<Record<Field, keyof ContactContent["form"]["errors"]>>;
 
-/** Nom du formulaire déclaré à Netlify Forms (doit correspondre au champ caché « form-name »). */
-const FORM_NAME = "contact";
+const MESSAGE_MIN = 10;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function Contact() {
@@ -153,34 +153,39 @@ function CopyButton({ value, copy }: { value: string; copy: ContactContent["copy
 
 /* ------------------------------ Formulaire ------------------------------ */
 
+const field = (data: FormData, name: string) => String(data.get(name) ?? "").trim();
+
 function validate(data: FormData): Errors {
   const errors: Errors = {};
-  const name = String(data.get("name") ?? "").trim();
-  const email = String(data.get("email") ?? "").trim();
-  const message = String(data.get("message") ?? "").trim();
-  if (!name) errors.name = "name";
+  const email = field(data, "email");
+  const message = field(data, "message");
+  if (!field(data, "name")) errors.name = "name";
   if (!email) errors.email = "email";
   else if (!EMAIL_PATTERN.test(email)) errors.email = "emailInvalid";
+  if (!field(data, "subject")) errors.subject = "subject";
   if (!message) errors.message = "message";
+  else if (message.length < MESSAGE_MIN) errors.message = "messageShort";
   return errors;
 }
 
 /**
- * Formulaire compatible Netlify Forms :
- * - présent dans le HTML prérendu (data-netlify, netlify-honeypot, champ caché form-name),
- *   ce qui permet à Netlify de le détecter au déploiement ;
- * - envoyé en AJAX (POST encodé en x-www-form-urlencoded vers « / ») pour afficher
- *   la confirmation sans rechargement ;
- * - champ « bot-field » invisible : s'il est rempli, Netlify ignore l'envoi (anti-spam).
+ * Formulaire de contact envoyé via Formspree (voir src/lib/formspree.ts) :
+ * - validation côté navigateur, focus sur le premier champ en erreur ;
+ * - bouton désactivé et verrou pendant l'envoi : pas de double soumission ;
+ * - anti-spam : champ piège « _gotcha » invisible (ignoré par Formspree s'il est rempli),
+ *   en plus du filtrage anti-spam de Formspree ;
+ * - confirmation ou message d'erreur explicite (réseau, refus du service, configuration manquante).
  */
 function ContactForm({ contact }: { contact: ContactContent }) {
   const t = contact.form;
-  const formRef = useRef<HTMLFormElement>(null);
   const [status, setStatus] = useState<Status>("idle");
+  const [failure, setFailure] = useState<Extract<SendResult, { ok: false }>["reason"]>("server");
   const [errors, setErrors] = useState<Errors>({});
+  const sending = useRef(false);
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (sending.current) return;
     const form = e.currentTarget;
     const data = new FormData(form);
 
@@ -192,18 +197,22 @@ function ContactForm({ contact }: { contact: ContactContent }) {
       return;
     }
 
+    sending.current = true;
     setStatus("sending");
-    try {
-      const body = new URLSearchParams(data as unknown as Record<string, string>).toString();
-      const response = await fetch("/", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body,
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const result = await sendContactMessage({
+      name: field(data, "name"),
+      email: field(data, "email"),
+      subject: field(data, "subject"),
+      message: field(data, "message"),
+      _gotcha: String(data.get("_gotcha") ?? ""),
+    });
+    sending.current = false;
+    if (result.ok) {
       form.reset();
       setStatus("success");
-    } catch {
+    } else {
+      if (import.meta.env.DEV && result.detail) console.warn("Formspree :", result.detail);
+      setFailure(result.reason);
       setStatus("error");
     }
   };
@@ -243,13 +252,8 @@ function ContactForm({ contact }: { contact: ContactContent }) {
         ) : (
           <m.form
             key="form"
-            ref={formRef}
-            name={FORM_NAME}
-            method="POST"
-            action="/"
-            data-netlify="true"
-            netlify-honeypot="bot-field"
             aria-label={t.label}
+            aria-busy={status === "sending"}
             noValidate
             onSubmit={onSubmit}
             initial={{ opacity: 0 }}
@@ -257,12 +261,11 @@ function ContactForm({ contact }: { contact: ContactContent }) {
             exit={{ opacity: 0 }}
             className="flex h-full flex-col gap-5"
           >
-            {/* Champs techniques Netlify : nom du formulaire et piège à robots (masqué à tous) */}
-            <input type="hidden" name="form-name" value={FORM_NAME} />
+            {/* Piège à robots Formspree : invisible pour tous, ignoré des humains */}
             <p hidden>
               <label>
                 {t.honeypot}
-                <input name="bot-field" tabIndex={-1} autoComplete="off" />
+                <input name="_gotcha" tabIndex={-1} autoComplete="off" />
               </label>
             </p>
 
@@ -272,6 +275,7 @@ function ContactForm({ contact }: { contact: ContactContent }) {
                 label={t.name}
                 required={t.required}
                 autoComplete="name"
+                maxLength={100}
                 error={errors.name && t.errors[errors.name]}
                 onInput={() => clearError("name")}
               />
@@ -281,15 +285,26 @@ function ContactForm({ contact }: { contact: ContactContent }) {
                 label={t.email}
                 required={t.required}
                 autoComplete="email"
+                maxLength={254}
                 error={errors.email && t.errors[errors.email]}
                 onInput={() => clearError("email")}
               />
             </div>
             <TextField
+              name="subject"
+              label={t.subject}
+              required={t.required}
+              maxLength={150}
+              error={errors.subject && t.errors[errors.subject]}
+              onInput={() => clearError("subject")}
+            />
+            <TextField
               name="message"
               label={t.message}
               required={t.required}
               multiline
+              hint={t.messageHint}
+              maxLength={5000}
               error={errors.message && t.errors[errors.message]}
               onInput={() => clearError("message")}
             />
@@ -299,10 +314,14 @@ function ContactForm({ contact }: { contact: ContactContent }) {
                 <button
                   type="submit"
                   disabled={status === "sending"}
-                  className="group inline-flex items-center gap-2 rounded-full bg-signal px-6 py-3 text-sm font-semibold text-on-accent shadow-[0_8px_30px_-8px_var(--glow)] transition-[box-shadow,opacity] hover:shadow-[0_12px_40px_-6px_var(--signal)] disabled:cursor-wait disabled:opacity-70"
+                  className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-signal px-6 py-3 text-sm font-semibold text-on-accent shadow-[0_8px_30px_-8px_var(--glow)] transition-[box-shadow,opacity] hover:shadow-[0_12px_40px_-6px_var(--signal)] disabled:cursor-wait disabled:opacity-70"
                 >
                   {status === "sending" ? t.sending : t.submit}
-                  <ArrowRight size={16} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-0.5" />
+                  {status === "sending" ? (
+                    <Loader2 size={16} aria-hidden="true" className="animate-spin" />
+                  ) : (
+                    <ArrowRight size={16} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-0.5" />
+                  )}
                 </button>
               </Magnetic>
             </div>
@@ -311,7 +330,7 @@ function ContactForm({ contact }: { contact: ContactContent }) {
             <div role="alert" className="empty:hidden">
               {status === "error" && (
                 <p className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-fg">
-                  {t.errorBefore}
+                  {t.failure[failure]} {t.errorBefore}
                   <a href={`mailto:${profile.email}`} className="font-semibold underline underline-offset-4 hover:text-signal">
                     {t.errorLink}
                   </a>
@@ -333,14 +352,19 @@ interface TextFieldProps {
   type?: string;
   autoComplete?: string;
   multiline?: boolean;
+  maxLength?: number;
+  /** Aide permanente, reliée au champ par aria-describedby. */
+  hint?: string;
   error?: string;
   onInput: () => void;
 }
 
 /** Champ avec libellé visible, état d'erreur relié par aria-describedby. */
-function TextField({ name, label, required, type = "text", autoComplete, multiline, error, onInput }: TextFieldProps) {
+function TextField({ name, label, required, type = "text", autoComplete, multiline, maxLength, hint, error, onInput }: TextFieldProps) {
   const id = `contact-${name}`;
   const errorId = `${id}-error`;
+  const hintId = `${id}-hint`;
+  const describedBy = [hint && !error ? hintId : null, error ? errorId : null].filter(Boolean).join(" ") || undefined;
   const base = `w-full rounded-xl border bg-bg px-4 py-3 text-fg transition-[border-color,box-shadow] duration-300 placeholder:text-muted/60 focus:outline-none focus:ring-4 ${
     error ? "border-danger focus:ring-danger/20" : "border-line-strong hover:border-muted focus:border-data focus:ring-data/15"
   }`;
@@ -349,7 +373,8 @@ function TextField({ name, label, required, type = "text", autoComplete, multili
     name,
     required: true,
     "aria-invalid": error ? true : undefined,
-    "aria-describedby": error ? errorId : undefined,
+    "aria-describedby": describedBy,
+    maxLength,
     onInput,
   };
 
@@ -365,10 +390,16 @@ function TextField({ name, label, required, type = "text", autoComplete, multili
       ) : (
         <input {...shared} type={type} autoComplete={autoComplete} className={base} />
       )}
-      {error && (
+      {error ? (
         <p id={errorId} className="text-sm text-danger">
           {error}
         </p>
+      ) : (
+        hint && (
+          <p id={hintId} className="text-xs text-muted">
+            {hint}
+          </p>
+        )
       )}
     </div>
   );

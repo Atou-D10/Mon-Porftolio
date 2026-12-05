@@ -1,6 +1,5 @@
 import { LazyMotion, MotionConfig } from "framer-motion";
 import { Suspense } from "react";
-import { Cursor } from "./components/Cursor";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
 import { ScrollProgress } from "./components/ScrollProgress";
@@ -53,7 +52,6 @@ function Page() {
       <Suspense fallback={null}>
         <Footer />
       </Suspense>
-      <Cursor />
     </>
   );
 }
